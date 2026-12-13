@@ -2,20 +2,14 @@ import type { NextConfig } from 'next'
 
 const isDev = process.env.NODE_ENV !== 'production'
 
-let supabaseHost = ''
-try {
-  supabaseHost = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? '').host
-} catch {
-}
-
 const csp = [
   `default-src 'self'`,
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''} https://challenges.cloudflare.com`,
   `frame-src https://challenges.cloudflare.com`,
   `style-src 'self' 'unsafe-inline'`,
-  `img-src 'self' data: blob: https://tile.openstreetmap.org https://*.tile.openstreetmap.org${supabaseHost ? ` https://${supabaseHost}` : ''}`,
+  `img-src 'self' data: blob: https://tile.openstreetmap.org https://*.tile.openstreetmap.org`,
   `font-src 'self' data:`,
-  `connect-src 'self' https://challenges.cloudflare.com${supabaseHost ? ` https://${supabaseHost} wss://${supabaseHost}` : ''}`,
+  `connect-src 'self' https://challenges.cloudflare.com`,
   `object-src 'none'`,
   `base-uri 'self'`,
   `form-action 'self'`,
@@ -34,9 +28,11 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  images: {
+    unoptimized: true,
+  },
   experimental: {
-    // Vercel corta en 4,5 MB; las fotos públicas ya no pasan por aquí
-    serverActions: { bodySizeLimit: '4mb' },
+    serverActions: { bodySizeLimit: '6mb' },
   },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }]
